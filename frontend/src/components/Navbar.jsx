@@ -18,7 +18,7 @@ export default function Navbar({ onMenuClick }) {
   };
 
   return (
-    <header className="flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 md:px-6">
+    <header className="relative z-50 flex h-16 shrink-0 items-center justify-between border-b border-slate-200 bg-white px-4 md:px-6">
       <button
         onClick={onMenuClick}
         className="rounded-lg p-2 text-2xl text-slate-600 hover:bg-slate-100 md:hidden"

@@ -1,4 +1,4 @@
-# 📈 LeadFlow CRM
+﻿# LeadFlow CRM
 
 ![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
 ![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)
@@ -10,156 +10,150 @@
 ![MongoDB](https://img.shields.io/badge/MongoDB-47A248?style=for-the-badge&logo=mongodb&logoColor=white)
 ![JWT](https://img.shields.io/badge/JWT-000000?style=for-the-badge&logo=jsonwebtokens&logoColor=white)
 
-A web-based **Customer Relationship Management (CRM) and Sales Pipeline** system built with the MERN stack. LeadFlow CRM helps sales teams capture leads, assign them to team members, track deals through a drag-and-drop pipeline, log customer interactions, and view sales analytics, all in one place.
+LeadFlow CRM is a multi-tenant customer relationship management and sales pipeline app built with the MERN stack. Teams can capture leads, manage their pipeline, plan follow-ups, and review sales performance from a shared workspace.
 
-### 🔗 [**Live Demo → leadflow-crm-seven-tau.vercel.app**](https://leadflow-crm-seven-tau.vercel.app)
+### [Live Demo - leadflow-crm-seven-tau.vercel.app](https://leadflow-crm-seven-tau.vercel.app)
 
-> ⏳ The backend runs on a free hosting plan and sleeps when idle, so the first request after a break can take up to a minute.
-
----
-
-## 📑 Table of Contents
-
-- [Features](#-features)
-- [Tech Stack](#-tech-stack)
-- [User Roles](#-user-roles)
-- [Project Structure](#-project-structure)
-- [Getting Started](#-getting-started)
-- [Environment Variables](#-environment-variables)
-- [Deployment](#-deployment)
-- [API Overview](#-api-overview)
-- [Roadmap](#-roadmap)
+> The hosted backend may sleep when idle, so the first request can take up to a minute to respond.
 
 ---
 
-## ✨ Features
+## Table of Contents
 
-- 🔐 **Authentication and role-based access:** secure JWT login with separate permissions for Admin, Manager, and Sales Representative
-- 👤 **Lead management:** create, edit, search, filter, and delete leads
-- 🎯 **Lead assignment:** admins and managers assign leads to sales reps
-- 🗂️ **Drag-and-drop sales pipeline:** Kanban board with the stages Prospect, Qualification, Proposal, Negotiation, Closed Won, and Closed Lost
-- 🕘 **Customer interaction history:** a timeline of calls, emails, meetings, and notes for every lead
-- 🔔 **Follow-up reminders:** a notification bell for overdue and due-today follow-ups, plus an optional daily email digest
-- 📊 **Dashboard and analytics:** stat cards, pipeline chart, monthly sales, lead sources, and upcoming follow-ups
-- 👥 **Team management:** create teams, assign managers and members, change roles, and activate or deactivate users
-- 🏆 **Team-wise sales reports:** revenue, conversion rate, and a sales leaderboard with a date range filter
+- [Features](#features)
+- [Tech Stack](#tech-stack)
+- [Project Structure](#project-structure)
+- [Getting Started](#getting-started)
+- [User Roles](#user-roles)
+- [Environment Variables](#environment-variables)
+- [API Overview](#api-overview)
+- [Deployment](#deployment)
+- [Roadmap](#roadmap)
+- [Author](#author)
+- [License](#license)
 
 ---
 
-## 🧰 Tech Stack
+## Features
+
+- **Workspace accounts and role-based access:** each public registration creates a workspace and makes its registering user the workspace admin.
+- **Multi-tenancy:** organization-level isolation for users, leads, teams, activities, audit records, and webhook keys.
+- **Lead management:** create, search, filter, edit, assign, and track leads through Prospect, Qualification, Proposal, Negotiation, Closed Won, and Closed Lost.
+- **Bulk lead actions:** select multiple leads to update their stage or follow-up date; admins and managers can also reassign selected leads within their allowed scope.
+- **CSV import and export:** export the current lead view and import validated CSV files, with duplicate checking and row-level results.
+- **Webhook lead capture:** create and manage admin-only API keys to accept leads from websites and external services. Raw keys are shown only once.
+- **Audit logs:** inspect field changes across a workspace; managers see team lead activity.
+- **Dashboard and reports:** pipeline and revenue charts, lead sources, rep-specific win rate and stale lead metrics, team reports, and a sales leaderboard.
+- **Follow-up reminders:** in-app reminders for due and overdue leads, plus an optional daily email digest.
+- **User profile settings:** update your name and phone number, and change your password.
+
+---
+
+## Tech Stack
 
 | Layer | Technologies |
 |---|---|
-| Frontend | React (Vite), Tailwind CSS, Zustand, TanStack Query, React Router, Axios, Recharts, Lucide React, @hello-pangea/dnd |
+| Frontend | React, Vite, Tailwind CSS, Zustand, TanStack Query, React Router, Axios, Recharts, Lucide React, @hello-pangea/dnd |
 | Backend | Node.js, Express.js |
-| Database | MongoDB with Mongoose |
-| Auth | JSON Web Tokens (JWT), bcryptjs |
-| Others | node-cron, Nodemailer |
-| Hosting | Vercel (frontend), Render (backend), MongoDB Atlas (database) |
+| Database | MongoDB, Mongoose |
+| Authentication | JWT, bcryptjs |
+| Other | Multer, node-cron, Nodemailer |
+| Hosting | Vercel (frontend), Render (backend), MongoDB Atlas (hosted database) |
+| Local containers | Docker, Docker Compose, Nginx |
 
 ---
 
-## 👥 User Roles
-
-| Role | Access |
-|---|---|
-| **Admin** | Full access: all leads, users, teams, roles, and reports |
-| **Manager** | All leads, assign and delete leads, reports (own team only if a team is set) |
-| **Sales Rep** | View and update only the leads assigned to them |
-
----
-
-## 📁 Project Structure
+## Project Structure
 
 ```text
 leadflow-crm/
-├── backend/                   # Express API
-│   ├── config/                # Database connection
-│   ├── controllers/           # Auth, leads, teams, audit and webhooks
-│   ├── middleware/            # JWT, role checks and webhook keys
-│   ├── models/                # Organization, User, Team, Lead, Activity...
-│   ├── routes/
-│   ├── utils/                 # Audit, CSV, migration and reminder jobs
+├── backend/
+│   ├── config/              # MongoDB connection
+│   ├── controllers/         # Auth, leads, users, teams, reports, audit, webhooks
+│   ├── middleware/          # JWT authorization and webhook API key auth
+│   ├── models/              # Organization, User, Team, Lead, Activity, AuditLog, WebhookKey
+│   ├── routes/              # Express API routes
+│   ├── utils/               # Audit, CSV, migration, token and reminder utilities
 │   ├── Dockerfile
 │   └── server.js
-├── frontend/                  # React app (Vite)
+├── frontend/
 │   ├── src/
-│   │   ├── components/        # Sidebar, Navbar, forms, stat cards
-│   │   ├── hooks/             # TanStack Query hooks
-│   │   ├── pages/             # Dashboard, Leads, Audit Logs, Webhooks, Profile...
-│   │   ├── services/          # Axios instance
-│   │   ├── store/             # Zustand auth store
+│   │   ├── components/
+│   │   ├── hooks/           # TanStack Query hooks
+│   │   ├── pages/           # Dashboard, Leads, Pipeline, Reports, Team, Audit, Webhooks, Profile
+│   │   ├── services/        # Authenticated Axios client
+│   │   ├── store/           # Zustand auth store
 │   │   └── App.jsx
 │   ├── Dockerfile
-│   └── nginx.conf             # SPA fallback for React Router
-└── docker-compose.yml         # MongoDB, API and frontend
+│   └── nginx.conf           # React Router SPA fallback
+└── docker-compose.yml       # MongoDB, backend and frontend
 ```
 
 ---
 
-## 🚀 Getting Started
+## Getting Started
 
-### Prerequisites
+### Option 1: Run with Docker Compose
 
-- Node.js (v18 or above)
-- A MongoDB database (MongoDB Atlas free cluster or local MongoDB)
-- Git
+Requirements: Docker with the Compose plugin.
 
-### 1. Clone the repository
+From the repository root, run:
 
 ```bash
-git clone https://github.com/Sukanya1103/leadflow-crm.git
-cd leadflow-crm
+docker compose up --build
 ```
 
-### 2. Set up the backend
+Open the app at [http://localhost:3000](http://localhost:3000). The API is exposed at `http://localhost:5000`; MongoDB data is stored in the persistent `mongodb_data` volume.
 
-```bash
-cd backend
-npm install
-```
+Compose uses a local development JWT secret by default. Set `JWT_SECRET` in your shell or a root `.env` file before using this setup beyond local development. Stop containers with `docker compose down`. To also delete the local database, use `docker compose down -v`.
 
-Create a `.env` file inside `backend/` (use `.env.example` as a template):
+### Option 2: Run services locally
 
-```env
-PORT=5000
-MONGO_URI=your_mongodb_connection_string
-JWT_SECRET=your_long_random_secret
-JWT_EXPIRES_IN=7d
-CLIENT_URL=http://localhost:5173
-```
+Requirements: Node.js 20 or later, npm, and MongoDB (local or Atlas).
 
-Start the server:
+1. Install and configure the backend:
 
-```bash
-npm run dev
-```
+   ```bash
+   cd backend
+   npm install
+   ```
 
-### 3. Set up the frontend
+   Copy `.env.example` to `.env`, then set `MONGO_URI`, `JWT_SECRET`, and `CLIENT_URL=http://localhost:5173`.
 
-Open a new terminal:
+2. Start the API from `backend/`:
 
-```bash
-cd frontend
-npm install
-npm run dev
-```
+   ```bash
+   npm run dev
+   ```
 
-The app runs at `http://localhost:5173` and the API at `http://localhost:5000`.
+3. In another terminal, install and start the frontend:
 
-To point the frontend to a different API, create `frontend/.env`:
+   ```bash
+   cd frontend
+   npm install
+   ```
 
-```env
-VITE_API_URL=http://localhost:5000/api
-```
+   Create `frontend/.env` with:
 
-### 4. First login
+   ```env
+   VITE_API_URL=http://localhost:5000/api
+   ```
 
-The **first user who registers automatically becomes the Admin**. Everyone after that registers as a Sales Rep, and the Admin can change roles from the Team page.
+   Then run:
+
+   ```bash
+   npm run dev
+   ```
+
+The Vite app runs at [http://localhost:5173](http://localhost:5173), and the API runs at `http://localhost:5000`.
+
+### First workspace
+
+Register at `/register` to create a workspace. The registering user becomes that workspace's admin. Admins can add managers and sales reps from the Team page; staff accounts are created inside the current workspace.
 
 ### Optional: email reminders
 
-Add these to `backend/.env` to receive a daily follow-up digest at 9 AM IST. Without them, reminders still show in the app.
+Set SMTP values in `backend/.env` to send the daily follow-up digest. In-app reminders work without email settings.
 
 ```env
 EMAIL_HOST=smtp.gmail.com
@@ -167,94 +161,121 @@ EMAIL_PORT=587
 EMAIL_USER=your_email@gmail.com
 EMAIL_PASS=your_app_password
 EMAIL_FROM=LeadFlow CRM <your_email@gmail.com>
+# REMINDER_CRON=0 9 * * *
 ```
 
 ---
 
-## 🔧 Environment Variables
+## User Roles
 
-**Backend** (`backend/.env`)
+| Role | Access |
+|---|---|
+| **Admin** | Manage data and users inside their workspace, create teams and webhook keys, view reports, and access all workspace audit logs. |
+| **Manager** | Work with leads in their workspace, assign or delete leads, and review team reports and team lead audit activity. Bulk actions are limited to their team scope. |
+| **Sales Rep** | Create leads and view or update leads assigned to them; bulk-update their own stages and follow-up dates; view personal performance metrics. |
+
+All tenant data is scoped to the user's organization. Sales rep lead access is additionally restricted to their assigned leads.
+
+---
+
+## Environment Variables
+
+### Backend (`backend/.env`)
 
 | Variable | Description |
 |---|---|
-| `PORT` | Server port (default `5000`) |
+| `PORT` | API port; defaults to `5000` |
 | `MONGO_URI` | MongoDB connection string |
-| `JWT_SECRET` | Secret used to sign tokens |
-| `JWT_EXPIRES_IN` | Token lifetime, e.g. `7d` |
-| `CLIENT_URL` | Allowed frontend origin(s) for CORS, comma separated, no trailing slash |
-| `EMAIL_*` | Optional: SMTP settings for reminder emails |
-| `REMINDER_CRON` | Optional: cron schedule of the reminder job (default `0 9 * * *`) |
+| `JWT_SECRET` | Secret used to sign JWTs; use a long random value |
+| `JWT_EXPIRES_IN` | Token lifetime, for example `7d` |
+| `CLIENT_URL` | Allowed frontend origin(s), comma separated; local Vite default is `http://localhost:5173` |
+| `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USER`, `EMAIL_PASS`, `EMAIL_FROM` | Optional SMTP settings for reminder emails |
+| `REMINDER_CRON` | Optional reminder schedule; defaults to `0 9 * * *` |
 
-**Frontend** (`frontend/.env`)
+### Frontend (`frontend/.env`)
 
 | Variable | Description |
 |---|---|
-| `VITE_API_URL` | Backend API base URL, ending with `/api` |
+| `VITE_API_URL` | Backend API base URL, including `/api`; for local development use `http://localhost:5000/api` |
 
 ---
 
-## ☁️ Deployment
+## API Overview
 
-| Part | Platform | Notes |
-|---|---|---|
-| Frontend | Vercel | Root directory `frontend`, env var `VITE_API_URL`, `vercel.json` handles page refresh on routes |
-| Backend | Render | Root directory `backend`, build `npm install`, start `npm start`, env vars from the table above |
-| Database | MongoDB Atlas | Allow access from `0.0.0.0/0` so the hosted backend can connect |
-
----
-
-## 🔌 API Overview
-
-All routes except register, login and webhook lead ingestion need the header `Authorization: Bearer <token>`. Webhook ingestion uses an `x-api-key` header.
+All endpoints require `Authorization: Bearer <token>` except registration, login, and webhook lead ingestion. Webhook ingestion uses an `x-api-key` header. Lead and user data is restricted to the authenticated user's workspace.
 
 | Method | Endpoint | Description | Access |
 |---|---|---|---|
-| POST | `/api/auth/register` | Register a new user | Public |
-| POST | `/api/auth/login` | Login and receive a JWT | Public |
-| GET | `/api/auth/me` | Current user profile | Logged in |
-| PATCH | `/api/auth/profile` | Update your name and phone | Logged in |
-| PATCH | `/api/auth/password` | Change your password | Logged in |
-| GET | `/api/leads` | List leads (search and filters) | Logged in |
-| GET | `/api/leads/export` | Export visible leads as CSV | Logged in |
-| POST | `/api/leads/import` | Import leads from a CSV file (max 2 MB) | Logged in |
-| POST | `/api/leads` | Create a lead | Logged in |
-| GET | `/api/leads/:id` | Lead details | Logged in |
-| PUT | `/api/leads/:id` | Update a lead | Logged in |
-| PATCH | `/api/leads/:id/stage` | Change pipeline stage | Logged in |
-| PATCH | `/api/leads/:id/assign` | Assign a lead to a user | Admin, Manager |
-| PATCH | `/api/leads/bulk-action` | Bulk change stage, follow-up date or assignee | Logged in (role and ownership scoped) |
-| DELETE | `/api/leads/:id` | Delete a lead | Admin, Manager |
-| GET | `/api/activities/lead/:leadId` | Interaction history of a lead | Logged in |
-| POST | `/api/activities/lead/:leadId` | Log a call, email, meeting, or note | Logged in |
-| DELETE | `/api/activities/:id` | Delete an activity | Owner, Admin, Manager |
-| GET | `/api/dashboard/stats` | Dashboard statistics | Logged in |
-| GET | `/api/reminders` | Your due and overdue follow-ups | Logged in |
-| POST | `/api/reminders/send-now` | Run the reminder email job now | Admin |
-| GET | `/api/users` | List users | Admin, Manager |
-| PATCH | `/api/users/:id` | Change role, team, or status | Admin |
-| GET | `/api/teams` | List teams | Admin, Manager |
-| POST | `/api/teams` | Create a team | Admin |
-| PUT | `/api/teams/:id` | Update a team | Admin |
-| DELETE | `/api/teams/:id` | Delete a team | Admin |
-| GET | `/api/reports/team` | Team-wise sales report | Admin, Manager |
+| `POST` | `/api/auth/register` | Create a workspace and its admin account | Public |
+| `POST` | `/api/auth/login` | Sign in and receive a JWT | Public |
+| `GET` | `/api/auth/me` | Get the current user and workspace | Authenticated |
+| `PATCH` | `/api/auth/profile` | Update your name and phone | Authenticated |
+| `PATCH` | `/api/auth/password` | Change your password | Authenticated |
+| `GET` | `/api/leads` | List leads; supports search, stage, source, and assignee filters | Authenticated; reps see assigned leads |
+| `POST` | `/api/leads` | Create a lead | Authenticated |
+| `GET` | `/api/leads/export` | Export visible, filtered leads as CSV | Authenticated |
+| `POST` | `/api/leads/import` | Import a CSV file (maximum 2 MB) | Authenticated |
+| `PATCH` | `/api/leads/bulk-action` | Bulk update stage, follow-up date, or assignee | Authenticated; role and scope restrictions apply |
+| `GET` | `/api/leads/:id` | Get lead details | Authenticated; reps require assignment |
+| `PUT` | `/api/leads/:id` | Update a lead | Authenticated; reps require assignment |
+| `PATCH` | `/api/leads/:id/stage` | Update a lead stage | Authenticated; reps require assignment |
+| `PATCH` | `/api/leads/:id/assign` | Assign a lead | Admin, Manager |
+| `DELETE` | `/api/leads/:id` | Delete a lead | Admin, Manager |
+| `GET` | `/api/dashboard/stats` | Workspace dashboard or rep metrics | Authenticated |
+| `GET` | `/api/reminders` | Get your due and overdue reminders | Authenticated |
+| `POST` | `/api/reminders/send-now` | Run the reminder email job immediately | Admin |
+| `GET` | `/api/users` | List workspace users | Admin, Manager |
+| `POST` | `/api/users` | Create a manager or sales rep in the workspace | Admin |
+| `PATCH` | `/api/users/:id` | Update user role, team, or status | Admin |
+| `GET` | `/api/teams` | List teams | Admin, Manager |
+| `POST` | `/api/teams` | Create a team | Admin |
+| `PUT` | `/api/teams/:id` | Update a team | Admin |
+| `DELETE` | `/api/teams/:id` | Delete a team | Admin |
+| `GET` | `/api/reports/team` | Team and sales rep performance report | Admin, Manager |
+| `GET` | `/api/audit-logs` | Paginated audit history; managers see team lead activity | Admin, Manager |
+| `GET` | `/api/audit-logs/entity/:entityType/:entityId` | Get entity audit history | Admin, Manager |
+| `POST` | `/api/webhooks/leads` | Capture a lead; deduplicates by email per workspace | Webhook API key |
+| `GET` | `/api/webhooks/keys` | List webhook keys | Admin |
+| `POST` | `/api/webhooks/keys` | Create a webhook key; raw key is returned once | Admin |
+| `PATCH` | `/api/webhooks/keys/:id` | Update or activate/deactivate a webhook key | Admin |
+| `DELETE` | `/api/webhooks/keys/:id` | Delete a webhook key | Admin |
+| `GET` | `/` | API health message | Public |
+
+> The activity route module exists, but it is not currently mounted in `backend/server.js`; activity API endpoints are therefore not listed as available routes.
 
 ---
 
-## 🗺️ Roadmap
+## Deployment
 
-- [x] Deployment (Vercel + Render + MongoDB Atlas)
-- [ ] CSV import / export of leads
-- [ ] Audit logs
-- [ ] Docker setup
-
----
-
-## 👩‍💻 Author
-
-**Sukanya Rana** — [GitHub](https://github.com/Sukanya1103) · [LinkedIn](https://www.linkedin.com/in/sukanya-rana-719832345)
+| Part | Platform | Notes |
+|---|---|---|
+| Frontend | Vercel | Set root directory to `frontend` and configure `VITE_API_URL`; SPA routing is configured for refreshes. |
+| Backend | Render | Set root directory to `backend`; build with `npm install`, start with `npm start`, and configure backend environment variables. |
+| Database | MongoDB Atlas | Configure network access and credentials for the hosted backend. |
+| Local full stack | Docker Compose | `docker compose up --build`; frontend at port `3000`, API at port `5000`. |
 
 ---
 
-## 📄 License
+## Roadmap
+
+- [x] Workspace registration and organization-level data isolation
+- [x] Role-based access for admins, managers, and sales reps
+- [x] Lead pipeline, follow-up reminders, dashboard, and sales reports
+- [x] CSV lead import and export
+- [x] Audit logs with manager team scope
+- [x] Webhook lead capture and admin key management
+- [x] Bulk lead actions
+- [x] User profile and password settings
+- [x] Docker Compose local development setup
+
+---
+
+## Author
+
+**Sukanya Rana** - [GitHub](https://github.com/Sukanya1103) | [LinkedIn](https://www.linkedin.com/in/sukanya-rana-719832345)
+
+---
+
+## License
 
 This project is built for educational purposes as part of a college project.
