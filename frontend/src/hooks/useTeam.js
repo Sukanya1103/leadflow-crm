@@ -21,6 +21,17 @@ export const useUpdateUser = () => {
   });
 };
 
+export const useCreateTeamMember = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (body) => (await api.post("/users", body)).data,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["users"] });
+      queryClient.invalidateQueries({ queryKey: ["teams"] });
+    },
+  });
+};
+
 // ---------- Teams ----------
 export const useTeams = ({ enabled = true } = {}) =>
   useQuery({

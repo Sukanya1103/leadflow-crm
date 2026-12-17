@@ -9,6 +9,9 @@ const links = [
   { to: "/pipeline", label: "Pipeline", icon: "🧩", roles: ALL_ROLES },
   { to: "/reports", label: "Reports", icon: "📈", roles: ["admin", "manager"] },
   { to: "/team", label: "Team", icon: "🏢", roles: ["admin"] },
+  { to: "/audit-logs", label: "Audit Logs", icon: "◷", roles: ["admin", "manager"] },
+  { to: "/webhooks", label: "Webhooks", icon: "↗", roles: ["admin"] },
+  { to: "/profile", label: "Profile", icon: "⚙", roles: ALL_ROLES },
 ];
 
 export default function Sidebar({ open, onClose }) {

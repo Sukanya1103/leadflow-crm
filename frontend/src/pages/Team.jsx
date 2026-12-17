@@ -3,6 +3,7 @@ import { Navigate } from "react-router-dom";
 import useAuthStore from "../store/authStore";
 import { useDeleteTeam, useTeams, useUpdateUser, useUsers } from "../hooks/useTeam";
 import TeamForm from "../components/TeamForm";
+import TeamMemberForm from "../components/TeamMemberForm";
 
 const ROLE_OPTIONS = [
   { value: "admin", label: "Admin" },
@@ -18,6 +19,7 @@ export default function Team() {
 
   const [tab, setTab] = useState("users");
   const [teamForm, setTeamForm] = useState(undefined); // undefined = band, null = naya, object = edit
+  const [memberFormOpen, setMemberFormOpen] = useState(false);
   const [message, setMessage] = useState("");
 
   const { data: users = [], isLoading: usersLoading } = useUsers();
@@ -57,14 +59,24 @@ export default function Team() {
           <h1 className="text-2xl font-bold text-slate-800">Team management</h1>
           <p className="text-sm text-slate-500">Manage users, roles and teams.</p>
         </div>
-        {tab === "teams" && (
-          <button
-            onClick={() => setTeamForm(null)}
-            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
-          >
-            + New Team
-          </button>
-        )}
+        <div className="flex flex-wrap gap-2">
+          {currentUser?.role === "admin" && (
+            <button
+              onClick={() => setMemberFormOpen(true)}
+              className="rounded-lg border border-indigo-200 bg-white px-4 py-2 text-sm font-semibold text-indigo-700 hover:bg-indigo-50"
+            >
+              + Add Member
+            </button>
+          )}
+          {tab === "teams" && (
+            <button
+              onClick={() => setTeamForm(null)}
+              className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+            >
+              + New Team
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="mb-4 flex gap-2">
@@ -201,6 +213,9 @@ export default function Team() {
 
       {teamForm !== undefined && (
         <TeamForm team={teamForm} users={users} onClose={() => setTeamForm(undefined)} />
+      )}
+      {memberFormOpen && (
+        <TeamMemberForm teams={teams} onClose={() => setMemberFormOpen(false)} />
       )}
     </div>
   );

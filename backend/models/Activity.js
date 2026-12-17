@@ -4,6 +4,12 @@ const ACTIVITY_TYPES = ["call", "email", "meeting", "note"];
 
 const activitySchema = new mongoose.Schema(
   {
+    organization: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Organization",
+      required: true,
+      index: true,
+    },
     lead: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Lead",

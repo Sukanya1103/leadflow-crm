@@ -3,6 +3,8 @@ import { Link, useParams } from "react-router-dom";
 import { useLead } from "../hooks/useLeadDetail";
 import LeadForm from "../components/LeadForm";
 import ActivityTimeline from "../components/ActivityTimeline";
+import { useEntityAuditLogs } from "../hooks/useAuditLogs";
+import useAuthStore from "../store/authStore";
 
 const stageColors = {
   Prospect: "bg-slate-100 text-slate-700",
@@ -21,6 +23,12 @@ const formatCurrency = (value) =>
 const formatDate = (value) =>
   value ? new Date(value).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "-";
 
+const formatAuditValue = (value) => {
+  if (value === null || value === undefined || value === "") return "—";
+  if (typeof value === "object") return value.name || value.email || value._id || JSON.stringify(value);
+  return String(value);
+};
+
 const InfoItem = ({ label, value }) => (
   <div>
     <p className="text-xs uppercase tracking-wide text-slate-400">{label}</p>
@@ -30,7 +38,10 @@ const InfoItem = ({ label, value }) => (
 
 export default function LeadDetail() {
   const { id } = useParams();
+  const user = useAuthStore((state) => state.user);
   const { data: lead, isLoading, isError, error } = useLead(id);
+  const canViewHistory = ["admin", "manager"].includes(user?.role);
+  const { data: auditLogs, isLoading: historyLoading, isError: historyError } = useEntityAuditLogs("Lead", canViewHistory ? id : null);
   const [editing, setEditing] = useState(false);
 
   if (isLoading) return <p className="text-slate-500">Loading lead...</p>;
@@ -97,6 +108,48 @@ export default function LeadDetail() {
       </div>
 
       <ActivityTimeline leadId={lead._id} />
+
+      {canViewHistory && (
+        <details className="overflow-hidden rounded-xl bg-white shadow-sm" open>
+          <summary className="cursor-pointer px-5 py-4 text-base font-semibold text-slate-800 marker:text-indigo-500">
+            Change History
+          </summary>
+          <div className="border-t border-slate-100 px-5 py-4">
+            {historyLoading ? (
+              <div className="space-y-3" aria-label="Loading change history">
+                {[1, 2, 3].map((item) => <div key={item} className="h-12 animate-pulse rounded-lg bg-slate-100" />)}
+              </div>
+            ) : historyError ? (
+              <p className="text-sm text-red-600">Could not load change history.</p>
+            ) : auditLogs?.length ? (
+              <ol className="space-y-4">
+                {auditLogs.map((entry) => (
+                  <li key={entry._id} className="border-l-2 border-indigo-100 pl-4">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700">{entry.action?.replaceAll("_", " ")}</span>
+                      <span className="text-xs text-slate-500">
+                        {entry.performedBy?.name || "Unknown user"} · {entry.performedBy?.role?.replaceAll("_", " ") || "role unavailable"}
+                      </span>
+                      <time className="text-xs text-slate-400">{formatDate(entry.createdAt)} · {new Date(entry.createdAt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}</time>
+                    </div>
+                    {entry.changes?.length ? (
+                      <ul className="mt-2 space-y-1 text-sm text-slate-600">
+                        {entry.changes.map((change, index) => (
+                          <li key={`${change.field}-${index}`}>
+                            <span className="font-medium text-slate-700">{change.field}:</span> {formatAuditValue(change.oldValue)} <span className="text-slate-400">→</span> {formatAuditValue(change.newValue)}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : <p className="mt-2 text-sm text-slate-500">No field details available.</p>}
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="text-sm text-slate-500">No changes have been recorded for this lead yet.</p>
+            )}
+          </div>
+        </details>
+      )}
 
       {editing && <LeadForm lead={lead} onClose={() => setEditing(false)} />}
     </div>

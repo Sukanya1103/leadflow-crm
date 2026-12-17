@@ -5,6 +5,12 @@ const SOURCES = ["Website", "Social Media", "Email", "Referral", "Cold Call", "O
 
 const leadSchema = new mongoose.Schema(
   {
+    organization: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Organization",
+      required: true,
+      index: true,
+    },
     name: {
       type: String,
       required: [true, "Lead name is required"],
@@ -25,8 +31,8 @@ const leadSchema = new mongoose.Schema(
     },
     source: {
       type: String,
-      enum: SOURCES,
       default: "Other",
+      trim: true,
     },
     stage: {
       type: String,

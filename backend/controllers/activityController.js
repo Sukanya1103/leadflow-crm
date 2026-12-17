@@ -1,5 +1,6 @@
 const Activity = require("../models/Activity");
 const Lead = require("../models/Lead");
+const getOrganizationId = require("../utils/organizationId");
 
 // Admin/manager sab leads dekh sakte hain, sales rep sirf apni assigned leads
 const canAccessLead = (user, lead) => {
@@ -10,15 +11,16 @@ const canAccessLead = (user, lead) => {
 // @route   GET /api/activities/lead/:leadId
 const getLeadActivities = async (req, res) => {
   try {
-    const lead = await Lead.findById(req.params.leadId);
+    const organization = getOrganizationId(req.user);
+    const lead = await Lead.findOne({ _id: req.params.leadId, organization });
 
     if (!lead) return res.status(404).json({ message: "Lead not found" });
     if (!canAccessLead(req.user, lead)) {
       return res.status(403).json({ message: "You can't access this lead" });
     }
 
-    const activities = await Activity.find({ lead: lead._id })
-      .populate("createdBy", "name role")
+    const activities = await Activity.find({ lead: lead._id, organization })
+      .populate({ path: "createdBy", select: "name role", match: { organization } })
       .sort({ date: -1, createdAt: -1 });
 
     res.json(activities);
@@ -30,6 +32,7 @@ const getLeadActivities = async (req, res) => {
 // @route   POST /api/activities/lead/:leadId
 const addActivity = async (req, res) => {
   try {
+    const organization = getOrganizationId(req.user);
     const { type, notes, date } = req.body;
 
     if (!Activity.TYPES.includes(type)) {
@@ -39,7 +42,7 @@ const addActivity = async (req, res) => {
       return res.status(400).json({ message: "Notes are required" });
     }
 
-    const lead = await Lead.findById(req.params.leadId);
+    const lead = await Lead.findOne({ _id: req.params.leadId, organization });
 
     if (!lead) return res.status(404).json({ message: "Lead not found" });
     if (!canAccessLead(req.user, lead)) {
@@ -47,6 +50,7 @@ const addActivity = async (req, res) => {
     }
 
     const activity = await Activity.create({
+      organization,
       lead: lead._id,
       type,
       notes,
@@ -54,7 +58,8 @@ const addActivity = async (req, res) => {
       createdBy: req.user._id,
     });
 
-    const populated = await Activity.findById(activity._id).populate("createdBy", "name role");
+    const populated = await Activity.findOne({ _id: activity._id, organization })
+      .populate({ path: "createdBy", select: "name role", match: { organization } });
     res.status(201).json(populated);
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -65,7 +70,8 @@ const addActivity = async (req, res) => {
 // Sirf activity banane wala ya admin/manager delete kar sakta hai
 const deleteActivity = async (req, res) => {
   try {
-    const activity = await Activity.findById(req.params.id);
+    const organization = getOrganizationId(req.user);
+    const activity = await Activity.findOne({ _id: req.params.id, organization });
     if (!activity) return res.status(404).json({ message: "Activity not found" });
 
     const isOwner = activity.createdBy.equals(req.user._id);

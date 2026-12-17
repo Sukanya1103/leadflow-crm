@@ -50,7 +50,7 @@ A web-based **Customer Relationship Management (CRM) and Sales Pipeline** system
 
 | Layer | Technologies |
 |---|---|
-| Frontend | React (Vite), Tailwind CSS, Zustand, TanStack Query, React Router, Axios, Recharts, @hello-pangea/dnd |
+| Frontend | React (Vite), Tailwind CSS, Zustand, TanStack Query, React Router, Axios, Recharts, Lucide React, @hello-pangea/dnd |
 | Backend | Node.js, Express.js |
 | Database | MongoDB with Mongoose |
 | Auth | JSON Web Tokens (JWT), bcryptjs |
@@ -71,24 +71,28 @@ A web-based **Customer Relationship Management (CRM) and Sales Pipeline** system
 
 ## 📁 Project Structure
 
-```
+```text
 leadflow-crm/
+├── backend/                   # Express API
+│   ├── config/                # Database connection
+│   ├── controllers/           # Auth, leads, teams, audit and webhooks
+│   ├── middleware/            # JWT, role checks and webhook keys
+│   ├── models/                # Organization, User, Team, Lead, Activity...
+│   ├── routes/
+│   ├── utils/                 # Audit, CSV, migration and reminder jobs
+│   ├── Dockerfile
+│   └── server.js
 ├── frontend/                  # React app (Vite)
-│   └── src/
-│       ├── components/        # Sidebar, Navbar, forms, stat cards
-│       ├── hooks/             # TanStack Query hooks
-│       ├── pages/             # Dashboard, Leads, Pipeline, Reports, Team...
-│       ├── services/          # Axios instance
-│       ├── store/             # Zustand auth store
-│       └── App.jsx
-└── backend/                   # Express API
-    ├── config/                # Database connection
-    ├── controllers/
-    ├── middleware/            # Auth and role checks
-    ├── models/                # User, Team, Lead, Activity
-    ├── routes/
-    ├── utils/                 # Token generator, reminder job
-    └── server.js
+│   ├── src/
+│   │   ├── components/        # Sidebar, Navbar, forms, stat cards
+│   │   ├── hooks/             # TanStack Query hooks
+│   │   ├── pages/             # Dashboard, Leads, Audit Logs, Webhooks, Profile...
+│   │   ├── services/          # Axios instance
+│   │   ├── store/             # Zustand auth store
+│   │   └── App.jsx
+│   ├── Dockerfile
+│   └── nginx.conf             # SPA fallback for React Router
+└── docker-compose.yml         # MongoDB, API and frontend
 ```
 
 ---
@@ -201,19 +205,24 @@ EMAIL_FROM=LeadFlow CRM <your_email@gmail.com>
 
 ## 🔌 API Overview
 
-All routes except register and login need the header `Authorization: Bearer <token>`.
+All routes except register, login and webhook lead ingestion need the header `Authorization: Bearer <token>`. Webhook ingestion uses an `x-api-key` header.
 
 | Method | Endpoint | Description | Access |
 |---|---|---|---|
 | POST | `/api/auth/register` | Register a new user | Public |
 | POST | `/api/auth/login` | Login and receive a JWT | Public |
 | GET | `/api/auth/me` | Current user profile | Logged in |
+| PATCH | `/api/auth/profile` | Update your name and phone | Logged in |
+| PATCH | `/api/auth/password` | Change your password | Logged in |
 | GET | `/api/leads` | List leads (search and filters) | Logged in |
+| GET | `/api/leads/export` | Export visible leads as CSV | Logged in |
+| POST | `/api/leads/import` | Import leads from a CSV file (max 2 MB) | Logged in |
 | POST | `/api/leads` | Create a lead | Logged in |
 | GET | `/api/leads/:id` | Lead details | Logged in |
 | PUT | `/api/leads/:id` | Update a lead | Logged in |
 | PATCH | `/api/leads/:id/stage` | Change pipeline stage | Logged in |
 | PATCH | `/api/leads/:id/assign` | Assign a lead to a user | Admin, Manager |
+| PATCH | `/api/leads/bulk-action` | Bulk change stage, follow-up date or assignee | Logged in (role and ownership scoped) |
 | DELETE | `/api/leads/:id` | Delete a lead | Admin, Manager |
 | GET | `/api/activities/lead/:leadId` | Interaction history of a lead | Logged in |
 | POST | `/api/activities/lead/:leadId` | Log a call, email, meeting, or note | Logged in |

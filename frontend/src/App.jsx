@@ -10,6 +10,9 @@ import LeadDetail from "./pages/LeadDetail";
 import Dashboard from "./pages/Dashboard";
 import Team from "./pages/Team";
 import Reports from "./pages/Reports";
+import AuditLogs from "./pages/AuditLogs";
+import Webhooks from "./pages/Webhooks";
+import Profile from "./pages/Profile";
 
 const FullScreenLoader = () => (
   <div className="flex min-h-screen items-center justify-center bg-slate-100">
@@ -18,11 +21,12 @@ const FullScreenLoader = () => (
 );
 
 // Sirf logged-in users ke liye
-const ProtectedRoute = ({ children }) => {
+const ProtectedRoute = ({ children, roles }) => {
   const { user, loading } = useAuthStore();
 
   if (loading) return <FullScreenLoader />;
   if (!user) return <Navigate to="/login" replace />;
+  if (roles && !roles.includes(user.role)) return <Navigate to="/" replace />;
   return children;
 };
 
@@ -82,6 +86,9 @@ export default function App() {
         <Route path="pipeline" element={<Pipeline />} />
         <Route path="team" element={<Team />} />
         <Route path="reports" element={<Reports />} />
+        <Route path="profile" element={<Profile />} />
+        <Route path="audit-logs" element={<ProtectedRoute roles={["admin", "manager"]}><AuditLogs /></ProtectedRoute>} />
+        <Route path="webhooks" element={<ProtectedRoute roles={["admin"]}><Webhooks /></ProtectedRoute>} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

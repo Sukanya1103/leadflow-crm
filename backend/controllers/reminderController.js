@@ -1,4 +1,5 @@
 const Lead = require("../models/Lead");
+const getOrganizationId = require("../utils/organizationId");
 
 const CLOSED_STAGES = ["Closed Won", "Closed Lost"];
 const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
@@ -13,10 +14,12 @@ const getTodayBounds = () => {
 };
 
 // Ek user ko assigned wo leads jinka follow-up aaj hai ya nikal chuka hai
-const getDueLeads = async (userId) => {
+const getDueLeads = async (userId, organization) => {
+  if (!organization) return { overdue: [], today: [] };
   const { startOfToday, endOfToday } = getTodayBounds();
 
   const leads = await Lead.find({
+    organization,
     assignedTo: userId,
     stage: { $nin: CLOSED_STAGES },
     followUpDate: { $ne: null, $lte: endOfToday },
@@ -34,7 +37,7 @@ const getDueLeads = async (userId) => {
 // Logged-in user ke apne reminders (jo leads uske naam assign hain)
 const getMyReminders = async (req, res) => {
   try {
-    const { overdue, today } = await getDueLeads(req.user._id);
+    const { overdue, today } = await getDueLeads(req.user._id, getOrganizationId(req.user));
     res.json({ overdue, today, count: overdue.length + today.length });
   } catch (error) {
     res.status(500).json({ message: error.message });

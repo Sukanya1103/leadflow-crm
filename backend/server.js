@@ -27,6 +27,8 @@ app.use("/api/users", require("./routes/userRoutes"));
 app.use("/api/teams", require("./routes/teamRoutes"));
 app.use("/api/reports", require("./routes/reportRoutes"));
 app.use("/api/reminders", require("./routes/reminderRoutes"));
+app.use("/api/audit-logs", require("./routes/auditRoutes"));
+app.use("/api/webhooks", require("./routes/webhookRoutes"));
 
 
 

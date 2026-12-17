@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import useAuthStore from "../store/authStore";
 import NotificationBell from "./NotificationBell";
 
@@ -27,17 +27,27 @@ export default function Navbar({ onMenuClick }) {
         ☰
       </button>
 
-      <div className="hidden md:block" />
+      <div className="ml-2 min-w-0 flex-1 md:ml-0">
+        {user?.organization?.name && (
+          <span
+            className="inline-flex max-w-full items-center gap-2 truncate rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-600"
+            title={user.organization.name}
+          >
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-500" />
+            <span className="truncate">{user.organization.name}</span>
+          </span>
+        )}
+      </div>
 
       <div className="flex items-center gap-3 md:gap-4">
         <NotificationBell />
 
-        <div className="text-right">
+        <Link to="/profile" className="rounded-lg px-1 text-right hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-300">
           <p className="text-sm font-semibold text-slate-800">{user?.name}</p>
           <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-medium text-indigo-700">
             {roleLabel[user?.role] || user?.role}
           </span>
-        </div>
+        </Link>
 
         <button
           onClick={handleLogout}

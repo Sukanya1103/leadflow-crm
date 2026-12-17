@@ -47,11 +47,15 @@ const buildEmail = (user, { overdue, today }) => ({
 const sendDailyReminders = async () => {
   const summary = { usersWithReminders: 0, emailsSent: 0, emailConfigured: emailConfigured() };
 
-  const users = await User.find({ isActive: true });
+  const users = await User.find({ isActive: true, organization: { $ne: null } }).populate({
+    path: "organization",
+    select: "isActive",
+  });
   const transporter = summary.emailConfigured ? createTransporter() : null;
 
   for (const user of users) {
-    const due = await getDueLeads(user._id);
+    if (!user.organization || !user.organization.isActive) continue;
+    const due = await getDueLeads(user._id, user.organization._id);
     const total = due.overdue.length + due.today.length;
     if (total === 0) continue;
 

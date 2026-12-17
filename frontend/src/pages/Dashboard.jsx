@@ -103,6 +103,28 @@ export default function Dashboard() {
         />
       </div>
 
+      {isRep && (
+        <section aria-label="Your performance" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="rounded-xl bg-white p-5 shadow-sm">
+            <p className="text-sm font-medium text-slate-500">My Open Pipeline</p>
+            <p className="mt-2 text-2xl font-bold text-slate-800">{formatCurrency(summary.myPipelineValue)}</p>
+            <p className="mt-1 text-xs text-slate-500">Across your open deals</p>
+          </div>
+          <div className="rounded-xl bg-white p-5 shadow-sm">
+            <p className="text-sm font-medium text-slate-500">My Win Rate</p>
+            <p className="mt-2 text-2xl font-bold text-slate-800">{summary.myWinRate ?? 0}%</p>
+            <p className="mt-1 text-xs text-slate-500">Closed won deals / all closed deals</p>
+          </div>
+          <div className={`rounded-xl p-5 shadow-sm ${summary.staleLeadsCount > 0 ? "bg-amber-50 ring-1 ring-amber-200" : "bg-white"}`}>
+            <p className={`text-sm font-medium ${summary.staleLeadsCount > 0 ? "text-amber-800" : "text-slate-500"}`}>Stale Leads (7d+)</p>
+            <p className={`mt-2 text-2xl font-bold ${summary.staleLeadsCount > 0 ? "text-amber-900" : "text-slate-800"}`}>{summary.staleLeadsCount ?? 0}</p>
+            <Link to="/leads" className={`mt-1 inline-block text-xs font-semibold hover:underline ${summary.staleLeadsCount > 0 ? "text-amber-800" : "text-indigo-600"}`}>
+              Follow up on leads
+            </Link>
+          </div>
+        </section>
+      )}
+
       {summary.totalLeads === 0 && (
         <div className="rounded-xl bg-white p-8 text-center shadow-sm">
           <p className="text-slate-600">No data yet. Add your first lead to see the charts.</p>

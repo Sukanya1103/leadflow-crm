@@ -32,13 +32,15 @@ const useAuthStore = create((set) => ({
     return user;
   },
 
-  register: async (name, email, password) => {
-    const { data } = await api.post("/auth/register", { name, email, password });
+  register: async (name, email, password, organizationName) => {
+    const { data } = await api.post("/auth/register", { name, email, password, organizationName });
     const { token, ...user } = data;
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ token }));
     set({ user });
     return user;
   },
+
+  setUser: (user) => set({ user }),
 
   logout: () => {
     localStorage.removeItem(STORAGE_KEY);

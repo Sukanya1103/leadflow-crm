@@ -15,9 +15,9 @@ const protect = async (req, res, next) => {
     }
 
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    const user = await User.findById(decoded.id);
+    const user = await User.findById(decoded.id).populate("organization", "name slug isActive");
 
-    if (!user || !user.isActive) {
+    if (!user || !user.isActive || !user.organization || !user.organization.isActive) {
       return res.status(401).json({ message: "User not found or inactive" });
     }
 

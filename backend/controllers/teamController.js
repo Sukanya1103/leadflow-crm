@@ -1,9 +1,10 @@
 const Team = require("../models/Team");
 const User = require("../models/User");
+const getOrganizationId = require("../utils/organizationId");
 
 // Manager sirf manager ya admin role wala user ho sakta hai
-const validateManager = async (managerId) => {
-  const manager = await User.findById(managerId);
+const validateManager = async (managerId, organization) => {
+  const manager = await User.findOne({ _id: managerId, organization });
   if (!manager) return { error: "Manager user not found" };
   if (!["manager", "admin"].includes(manager.role)) {
     return { error: "Team manager must have the manager or admin role" };
@@ -17,9 +18,16 @@ const duplicateNameMessage = (error) =>
 // @route   GET /api/teams   (admin, manager)
 const getTeams = async (req, res) => {
   try {
+    const organization = getOrganizationId(req.user);
     const [teams, counts] = await Promise.all([
-      Team.find().populate("manager", "name email").sort({ name: 1 }).lean(),
-      User.aggregate([{ $match: { team: { $ne: null } } }, { $group: { _id: "$team", count: { $sum: 1 } } }]),
+      Team.find({ organization })
+        .populate({ path: "manager", select: "name email", match: { organization } })
+        .sort({ name: 1 })
+        .lean(),
+      User.aggregate([
+        { $match: { organization, team: { $ne: null } } },
+        { $group: { _id: "$team", count: { $sum: 1 } } },
+      ]),
     ]);
 
     const countMap = Object.fromEntries(counts.map((c) => [c._id.toString(), c.count]));
@@ -32,6 +40,7 @@ const getTeams = async (req, res) => {
 // @route   POST /api/teams   (admin)
 const createTeam = async (req, res) => {
   try {
+    const organization = getOrganizationId(req.user);
     const { name, manager } = req.body;
 
     if (!name || !name.trim()) {
@@ -39,16 +48,17 @@ const createTeam = async (req, res) => {
     }
 
     if (manager) {
-      const result = await validateManager(manager);
+      const result = await validateManager(manager, organization);
       if (result.error) return res.status(400).json({ message: result.error });
     }
 
-    const team = await Team.create({ name, manager: manager || null });
+    const team = await Team.create({ name, manager: manager || null, organization });
 
     // Manager automatically us team ka member ban jata hai
-    if (manager) await User.findByIdAndUpdate(manager, { team: team._id });
+    if (manager) await User.findOneAndUpdate({ _id: manager, organization }, { team: team._id });
 
-    const populated = await Team.findById(team._id).populate("manager", "name email");
+    const populated = await Team.findOne({ _id: team._id, organization })
+      .populate({ path: "manager", select: "name email", match: { organization } });
     res.status(201).json(populated);
   } catch (error) {
     res.status(500).json({ message: duplicateNameMessage(error) || error.message });
@@ -58,9 +68,10 @@ const createTeam = async (req, res) => {
 // @route   PUT /api/teams/:id   (admin)
 const updateTeam = async (req, res) => {
   try {
+    const organization = getOrganizationId(req.user);
     const { name, manager } = req.body;
 
-    const team = await Team.findById(req.params.id);
+    const team = await Team.findOne({ _id: req.params.id, organization });
     if (!team) return res.status(404).json({ message: "Team not found" });
 
     if (name !== undefined) {
@@ -72,16 +83,17 @@ const updateTeam = async (req, res) => {
       if (manager === null || manager === "") {
         team.manager = null;
       } else {
-        const result = await validateManager(manager);
+        const result = await validateManager(manager, organization);
         if (result.error) return res.status(400).json({ message: result.error });
         team.manager = manager;
-        await User.findByIdAndUpdate(manager, { team: team._id });
+        await User.findOneAndUpdate({ _id: manager, organization }, { team: team._id });
       }
     }
 
     await team.save();
 
-    const populated = await Team.findById(team._id).populate("manager", "name email");
+    const populated = await Team.findOne({ _id: team._id, organization })
+      .populate({ path: "manager", select: "name email", match: { organization } });
     res.json(populated);
   } catch (error) {
     res.status(500).json({ message: duplicateNameMessage(error) || error.message });
@@ -92,10 +104,11 @@ const updateTeam = async (req, res) => {
 // Team delete hone par uske members "no team" ho jate hain
 const deleteTeam = async (req, res) => {
   try {
-    const team = await Team.findById(req.params.id);
+    const organization = getOrganizationId(req.user);
+    const team = await Team.findOne({ _id: req.params.id, organization });
     if (!team) return res.status(404).json({ message: "Team not found" });
 
-    await User.updateMany({ team: team._id }, { team: null });
+    await User.updateMany({ team: team._id, organization }, { team: null });
     await team.deleteOne();
 
     res.json({ message: "Team deleted" });

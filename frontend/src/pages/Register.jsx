@@ -6,7 +6,7 @@ export default function Register() {
   const navigate = useNavigate();
   const register = useAuthStore((state) => state.register);
 
-  const [form, setForm] = useState({ name: "", email: "", password: "", confirmPassword: "" });
+  const [form, setForm] = useState({ organizationName: "", name: "", email: "", password: "", confirmPassword: "" });
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -25,7 +25,7 @@ export default function Register() {
 
     setSubmitting(true);
     try {
-      await register(form.name, form.email, form.password);
+      await register(form.name, form.email, form.password, form.organizationName);
       navigate("/", { replace: true });
     } catch (err) {
       setError(err.response?.data?.message || "Something went wrong. Please try again.");
@@ -42,7 +42,7 @@ export default function Register() {
       <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-lg">
         <div className="mb-6 text-center">
           <h1 className="text-3xl font-bold text-indigo-600">LeadFlow CRM</h1>
-          <p className="mt-1 text-sm text-slate-500">Create your account</p>
+          <p className="mt-1 text-sm text-slate-500">Create a workspace and become its Workspace Admin.</p>
         </div>
 
         {error && (
@@ -50,6 +50,19 @@ export default function Register() {
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="mb-1 block text-sm font-medium text-slate-700">Organization / Workspace Name</label>
+            <input
+              type="text"
+              name="organizationName"
+              value={form.organizationName}
+              onChange={handleChange}
+              placeholder="Acme Sales Team"
+              className={inputClass}
+            />
+            <p className="mt-1 text-xs text-slate-400">Leave blank to use your name for the workspace.</p>
+          </div>
+
           <div>
             <label className="mb-1 block text-sm font-medium text-slate-700">Full name</label>
             <input

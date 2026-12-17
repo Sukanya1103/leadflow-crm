@@ -1,6 +1,7 @@
 const Lead = require("../models/Lead");
 const User = require("../models/User");
 const Team = require("../models/Team");
+const getOrganizationId = require("../utils/organizationId");
 
 const emptyStats = () => ({ total: 0, active: 0, won: 0, lost: 0, revenue: 0, pipelineValue: 0 });
 
@@ -34,7 +35,8 @@ const getTeamReport = async (req, res) => {
     const from = parseDate(req.query.from);
     const to = parseDate(req.query.to, true);
 
-    const match = {};
+    const organization = getOrganizationId(req.user);
+    const match = { organization };
     if (from || to) {
       match.createdAt = {};
       if (from) match.createdAt.$gte = from;
@@ -44,8 +46,10 @@ const getTeamReport = async (req, res) => {
     const restrictToTeam = req.user.role === "manager" && req.user.team ? req.user.team : null;
 
     const [users, teams] = await Promise.all([
-      User.find(restrictToTeam ? { team: restrictToTeam } : {}).populate("team", "name"),
-      Team.find(restrictToTeam ? { _id: restrictToTeam } : {}).populate("manager", "name"),
+      User.find({ organization, ...(restrictToTeam ? { team: restrictToTeam } : {}) })
+        .populate({ path: "team", select: "name", match: { organization } }),
+      Team.find({ organization, ...(restrictToTeam ? { _id: restrictToTeam } : {}) })
+        .populate({ path: "manager", select: "name", match: { organization } }),
     ]);
 
     if (restrictToTeam) match.assignedTo = { $in: users.map((u) => u._id) };
