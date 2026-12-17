@@ -1,1 +1,135 @@
 @import "tailwindcss";
+
+:root {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #243650;
+  background: #eef4fb;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  color: #243650;
+  background-color: #eef4fb;
+  background-image:
+    radial-gradient(ellipse at 14% 4%, rgba(182, 216, 243, 0.72), transparent 38%),
+    radial-gradient(ellipse at 88% 18%, rgba(210, 204, 241, 0.62), transparent 36%),
+    radial-gradient(ellipse at 56% 100%, rgba(193, 220, 239, 0.58), transparent 45%),
+    linear-gradient(145deg, #f5f8fd 0%, #edf4fb 48%, #e7eff9 100%);
+  background-attachment: fixed;
+}
+
+::selection {
+  color: #1d3455;
+  background: #d0def5;
+}
+
+/* Cool glass surfaces replace the former opaque white and slate theme. */
+[class~="bg-white"] {
+  color: #243650;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.84), rgba(240, 247, 255, 0.7)) !important;
+  border: 1px solid rgba(91, 124, 171, 0.17);
+  box-shadow: 0 16px 42px rgba(48, 76, 121, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.94);
+  -webkit-backdrop-filter: blur(20px) saturate(130%);
+  backdrop-filter: blur(20px) saturate(130%);
+}
+
+[class~="bg-slate-900"] {
+  color: #2e4262;
+  background: linear-gradient(180deg, rgba(243, 248, 255, 0.92), rgba(228, 238, 251, 0.86)) !important;
+  border-right: 1px solid rgba(89, 121, 168, 0.17);
+  box-shadow: 8px 0 32px rgba(46, 74, 119, 0.07);
+  -webkit-backdrop-filter: blur(22px);
+  backdrop-filter: blur(22px);
+}
+
+[class~="bg-slate-100"] { background-color: transparent !important; }
+[class~="bg-slate-50"] { background-color: rgba(239, 246, 255, 0.76) !important; }
+[class~="bg-slate-200"] { background-color: rgba(206, 220, 239, 0.48) !important; }
+[class~="bg-slate-800"] { background-color: rgba(107, 139, 190, 0.13) !important; }
+
+[class~="text-slate-800"], [class~="text-slate-700"] { color: #233954 !important; }
+[class~="text-slate-600"] { color: #4d6482 !important; }
+[class~="text-slate-500"] { color: #647a97 !important; }
+[class~="text-slate-400"] { color: #8193aa !important; }
+[class~="text-slate-300"] { color: #3e5676 !important; }
+[class~="text-slate-200"] { color: #304968 !important; }
+[class~="text-indigo-700"], [class~="text-indigo-600"], [class~="text-indigo-500"] { color: #496db4 !important; }
+[class~="text-indigo-400"] { color: #5e83cc !important; }
+
+[class~="bg-indigo-600"] { background-color: #5579c6 !important; }
+[class~="hover:bg-indigo-700"]:hover { background-color: #4569b5 !important; }
+[class~="bg-indigo-100"], [class~="bg-indigo-50"], [class~="bg-indigo-50/50"] { background-color: rgba(202, 216, 246, 0.62) !important; }
+[class~="border-indigo-100"], [class~="border-indigo-200"] { border-color: rgba(89, 121, 188, 0.26) !important; }
+[class~="border-indigo-500"] { border-color: #7896d2 !important; }
+[class~="focus:border-indigo-500"]:focus { border-color: #6988c9 !important; }
+[class~="focus:ring-indigo-100"] { --tw-ring-color: rgba(98, 130, 198, 0.18) !important; }
+[class~="focus:ring-indigo-300"] { --tw-ring-color: rgba(98, 130, 198, 0.34) !important; }
+
+[class~="border-slate-100"], [class~="border-slate-200"], [class~="border-slate-300"] {
+  border-color: rgba(87, 119, 163, 0.2) !important;
+}
+[class~="divide-slate-100"] > :not(:last-child) { border-color: rgba(87, 119, 163, 0.13) !important; }
+[class~="hover:bg-slate-50"]:hover { background-color: rgba(204, 221, 244, 0.48) !important; }
+[class~="hover:bg-slate-100"]:hover, [class~="hover:bg-slate-800"]:hover { background-color: rgba(187, 208, 239, 0.4) !important; }
+[class~="hover:text-white"]:hover { color: #233954 !important; }
+
+[class~="bg-green-100"] { background-color: rgba(194, 220, 240, 0.66) !important; }
+[class~="text-green-700"], [class~="text-green-600"] { color: #315e8a !important; }
+[class~="bg-blue-100"] { background-color: rgba(188, 219, 239, 0.65) !important; }
+[class~="text-blue-700"], [class~="text-blue-600"] { color: #315f88 !important; }
+[class~="bg-purple-100"] { background-color: rgba(216, 207, 238, 0.68) !important; }
+[class~="text-purple-700"], [class~="text-purple-600"] { color: #66558c !important; }
+[class~="bg-amber-50"], [class~="bg-amber-100"] { background-color: rgba(248, 231, 189, 0.7) !important; }
+[class~="text-amber-900"], [class~="text-amber-800"], [class~="text-amber-700"], [class~="text-amber-600"] { color: #795916 !important; }
+[class~="border-amber-200"] { border-color: rgba(190, 144, 46, 0.34) !important; }
+[class~="bg-red-50"], [class~="bg-red-100"] { background-color: rgba(248, 216, 212, 0.7) !important; }
+[class~="text-red-700"], [class~="text-red-600"], [class~="text-red-500"] { color: #9b3d34 !important; }
+[class~="border-red-200"] { border-color: rgba(186, 91, 78, 0.3) !important; }
+
+/* Keep the sidebar brand legible against its pale glass surface. */
+[class~="bg-slate-900"] > .text-white { color: #233954 !important; }
+[class~="bg-slate-900"] [class~="text-indigo-400"] { color: #5579c6 !important; }
+
+input,
+select,
+textarea {
+  color: #243650;
+  color-scheme: light;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #8193aa;
+  opacity: 1;
+}
+
+select option {
+  color: #243650;
+  background: #f5f8fd;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  transition-duration: 180ms;
+}
+
+*:focus-visible {
+  outline-color: #6988c9;
+}
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: rgba(204, 218, 239, 0.38); }
+::-webkit-scrollbar-thumb { background: rgba(111, 140, 190, 0.5); border: 2px solid rgba(238, 244, 251, 0.86); border-radius: 999px; }

@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { BriefcaseBusiness, CircleDollarSign, Target, Users } from "lucide-react";
 import {
   Area,
   AreaChart,
@@ -6,6 +7,9 @@ import {
   BarChart,
   CartesianGrid,
   Cell,
+  Legend,
+  Pie,
+  PieChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -16,12 +20,20 @@ import { useDashboardStats } from "../hooks/useDashboard";
 import StatCard from "../components/StatCard";
 
 const STAGE_COLORS = {
-  Prospect: "#94a3b8",
-  Qualification: "#3b82f6",
-  Proposal: "#a855f7",
-  Negotiation: "#f59e0b",
-  "Closed Won": "#22c55e",
-  "Closed Lost": "#ef4444",
+  Prospect: "#93a9cf",
+  Qualification: "#5f83cf",
+  Proposal: "#9275c9",
+  Negotiation: "#d49d5b",
+  "Closed Won": "#4f9a9a",
+  "Closed Lost": "#c87983",
+};
+
+const chartTooltipStyle = {
+  border: "1px solid rgba(87, 119, 163, 0.2)",
+  borderRadius: 12,
+  background: "rgba(255, 255, 255, 0.96)",
+  boxShadow: "0 12px 30px rgba(48, 76, 121, 0.14)",
+  color: "#243650",
 };
 
 const formatCurrency = (value) =>
@@ -56,11 +68,19 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-800">Dashboard</h1>
-        <p className="text-sm text-slate-500">
-          Welcome back, {user?.name}. {isRep ? "Showing your assigned leads." : "Showing all leads."}
-        </p>
+      <div className="relative isolate overflow-hidden rounded-2xl border border-white/70 bg-white p-6 shadow-lg shadow-blue-900/5 sm:p-7">
+        <div aria-hidden="true" className="pointer-events-none absolute right-0 top-0 z-0 h-64 w-64 rounded-full bg-blue-200/40 blur-3xl" />
+        <div aria-hidden="true" className="pointer-events-none absolute bottom-0 right-1/3 z-0 h-56 w-56 rounded-full bg-violet-200/40 blur-3xl" />
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-indigo-600">Sales overview</p>
+            <h1 className="text-2xl font-bold text-slate-800 sm:text-3xl">Welcome back, {user?.name?.split(" ")[0]}</h1>
+            <p className="mt-1 text-sm text-slate-500">{isRep ? "Here’s your personal pipeline at a glance." : "Here’s what’s happening across your workspace."}</p>
+          </div>
+          <Link to="/leads" className="rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-blue-900/10 transition hover:-translate-y-0.5 hover:bg-indigo-700">
+            View leads <span aria-hidden="true">↗</span>
+          </Link>
+        </div>
       </div>
 
       {summary.overdueFollowUps > 0 && (
@@ -78,27 +98,27 @@ export default function Dashboard() {
           label="Total leads"
           value={summary.totalLeads}
           sub={`${summary.activeLeads} active`}
-          icon="👥"
+          icon={<Users className="h-5 w-5" />}
         />
         <StatCard
           label="Pipeline value"
           value={formatCurrency(summary.activePipelineValue)}
           sub="Open deals only"
-          icon="💼"
+          icon={<BriefcaseBusiness className="h-5 w-5" />}
           accent="bg-blue-100 text-blue-600"
         />
         <StatCard
           label="Revenue this month"
           value={formatCurrency(summary.thisMonthRevenue)}
           sub={`${formatCurrency(summary.wonRevenue)} total won`}
-          icon="💰"
+          icon={<CircleDollarSign className="h-5 w-5" />}
           accent="bg-green-100 text-green-600"
         />
         <StatCard
           label="Conversion rate"
           value={`${summary.conversionRate}%`}
           sub={`${summary.wonDeals} won · ${summary.lostDeals} lost`}
-          icon="🎯"
+          icon={<Target className="h-5 w-5" />}
           accent="bg-amber-100 text-amber-600"
         />
       </div>
@@ -139,13 +159,36 @@ export default function Dashboard() {
 
       {/* Charts */}
       <div className="grid gap-6 lg:grid-cols-2">
+        <ChartCard title="Lead mix by stage">
+          {summary.totalLeads === 0 ? (
+            <div className="flex h-full items-center justify-center text-sm text-slate-500">Add leads to see your pipeline mix.</div>
+          ) : (
+            <div className="relative h-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie data={funnel.filter((entry) => entry.count > 0)} dataKey="count" nameKey="stage" innerRadius={66} outerRadius={96} paddingAngle={3} stroke="rgba(255,255,255,.9)" strokeWidth={3}>
+                    {funnel.filter((entry) => entry.count > 0).map((entry) => <Cell key={entry.stage} fill={STAGE_COLORS[entry.stage]} />)}
+                  </Pie>
+                  <Tooltip contentStyle={chartTooltipStyle} formatter={(value, name) => [`${value} lead(s)`, name]} />
+                  <Legend verticalAlign="bottom" height={34} iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 11, color: "#536a88" }} />
+                </PieChart>
+              </ResponsiveContainer>
+              <div className="pointer-events-none absolute inset-x-0 top-[39%] -translate-y-1/2 text-center">
+                <p className="text-3xl font-bold tracking-tight text-slate-800">{summary.totalLeads}</p>
+                <p className="text-xs font-medium text-slate-500">total leads</p>
+              </div>
+            </div>
+          )}
+        </ChartCard>
+
         <ChartCard title="Sales pipeline (leads per stage)">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={funnel} layout="vertical" margin={{ left: 10, right: 20 }}>
-              <CartesianGrid strokeDasharray="3 3" horizontal={false} />
-              <XAxis type="number" allowDecimals={false} />
-              <YAxis type="category" dataKey="stage" width={95} tick={{ fontSize: 12 }} />
+              <CartesianGrid stroke="#dce5f0" strokeDasharray="4 5" horizontal={false} />
+              <XAxis type="number" allowDecimals={false} tick={{ fill: "#647a97", fontSize: 12 }} axisLine={{ stroke: "#d5e0ed" }} tickLine={false} />
+              <YAxis type="category" dataKey="stage" width={95} tick={{ fill: "#647a97", fontSize: 12 }} axisLine={false} tickLine={false} />
               <Tooltip
+                contentStyle={chartTooltipStyle}
                 formatter={(value, _name, item) => [
                   `${value} lead(s) · ${formatCurrency(item.payload.value)}`,
                   "Stage",
@@ -163,18 +206,19 @@ export default function Dashboard() {
         <ChartCard title="Monthly sales (Closed Won revenue)">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={monthlySales} margin={{ left: 0, right: 20 }}>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} />
-              <XAxis dataKey="month" />
-              <YAxis tickFormatter={(v) => `₹${formatCompact(v)}`} width={70} />
-              <Tooltip formatter={(value, name) => [formatCurrency(value), name]} />
+              <CartesianGrid stroke="#dce5f0" strokeDasharray="4 5" vertical={false} />
+              <XAxis dataKey="month" tick={{ fill: "#647a97", fontSize: 12 }} axisLine={{ stroke: "#d5e0ed" }} tickLine={false} />
+              <YAxis tickFormatter={(v) => `₹${formatCompact(v)}`} width={70} tick={{ fill: "#647a97", fontSize: 12 }} axisLine={false} tickLine={false} />
+              <Tooltip contentStyle={chartTooltipStyle} formatter={(value, name) => [formatCurrency(value), name]} />
               <Area
                 type="monotone"
                 dataKey="revenue"
                 name="Revenue"
-                stroke="#4f46e5"
-                fill="#4f46e5"
-                fillOpacity={0.2}
-                strokeWidth={2}
+                stroke="#5b7fca"
+                fill="#8ea8df"
+                fillOpacity={0.28}
+                strokeWidth={3}
+                dot={{ r: 3, fill: "#5b7fca", strokeWidth: 0 }}
               />
             </AreaChart>
           </ResponsiveContainer>
@@ -183,11 +227,11 @@ export default function Dashboard() {
         <ChartCard title="Lead sources">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={sources} margin={{ right: 20 }}>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} />
-              <XAxis dataKey="source" interval={0} tick={{ fontSize: 11 }} />
-              <YAxis allowDecimals={false} />
-              <Tooltip formatter={(value) => [`${value} lead(s)`, "Leads"]} />
-              <Bar dataKey="count" fill="#6366f1" radius={[6, 6, 0, 0]} />
+              <CartesianGrid stroke="#dce5f0" strokeDasharray="4 5" vertical={false} />
+              <XAxis dataKey="source" interval={0} tick={{ fill: "#647a97", fontSize: 11 }} axisLine={{ stroke: "#d5e0ed" }} tickLine={false} />
+              <YAxis allowDecimals={false} tick={{ fill: "#647a97", fontSize: 12 }} axisLine={false} tickLine={false} />
+              <Tooltip contentStyle={chartTooltipStyle} formatter={(value) => [`${value} lead(s)`, "Leads"]} />
+              <Bar dataKey="count" fill="#829bd4" radius={[8, 8, 0, 0]} maxBarSize={48} />
             </BarChart>
           </ResponsiveContainer>
         </ChartCard>

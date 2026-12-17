@@ -176,7 +176,7 @@ export default function Reports() {
                   <XAxis dataKey="name" interval={0} tick={{ fontSize: 11 }} />
                   <YAxis tickFormatter={(v) => `₹${formatCompact(v)}`} width={70} />
                   <Tooltip formatter={(value) => [formatCurrency(value), "Revenue"]} />
-                  <Bar dataKey="revenue" fill="#22c55e" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="revenue" fill="#6689d0" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </ChartCard>
@@ -190,7 +190,7 @@ export default function Reports() {
                   <Tooltip />
                   <Legend />
                   <Bar dataKey="active" name="Active" stackId="a" fill="#6366f1" />
-                  <Bar dataKey="won" name="Won" stackId="a" fill="#22c55e" />
+                  <Bar dataKey="won" name="Won" stackId="a" fill="#5794b2" />
                   <Bar dataKey="lost" name="Lost" stackId="a" fill="#ef4444" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
